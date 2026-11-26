@@ -1,137 +1,65 @@
 # OrganEyes
 
-OrganEyes is a lightweight Windows application that automatically organizes files based on their most common extensions and file types.
-
-It is designed to help users keep folders such as Downloads, Documents, Music, and custom directories organized without requiring additional dependencies.
-
-## Screenshot
-
-![Main Interface](Screenshots/app-main.png)
-
----
-
-## Example
-
-### Before Organization
-
-![Before](Screenshots/before.png)
-
-### Organization Process
-
-![Organizing](Screenshots/organizing.png)
-
-### After Organization
-
-![After](Screenshots/after.png)
-
----
-
-## Automatic Mode
-
-OrganEyes can also run automatically when Windows starts.
-
-Users manually select which folders should be organized automatically.
-
-![Automatic Mode](Screenshots/auto-mode.png)
-
----
+OrganEyes is a Windows desktop organizer for loose files. Preview a folder, choose a profile and organize files into destination folders without overwriting existing names. It uses the Python standard library.
 
 ## Features
 
-* Manual organization through a folder picker
-* Automatic startup mode
-* Intelligent grouping based on common file extensions
-* Rare extensions grouped into `Misc`
-* Files without extensions grouped into `No Extension`
-* Emergency bypass by holding `Shift` during startup
-* Windows notifications after automatic runs
-* Safe duplicate file handling
-* Built entirely with Python's standard library
+- **Manual:** choose any folder, preview and filter the proposed moves, organize and undo the last recorded organization.
+- **Automatic:** choose folders and profiles and register Windows startup (`--run-auto`); hold Shift during the configured cancellation window to skip a run.
+- **Rules:** create, duplicate, import and export profiles; edit and reorder rules and test a filename with a folder context.
+- **Temp cleanup:** select a custom path, preview eligible items and choose Recycle Bin or permanent deletion, age and names to keep.
+- **Settings:** Spanish/English, light/dark theme, startup delay, notifications and priority.
 
----
+## Installation
 
-## How It Works
-
-1. Analyzes only the top level of the selected folder.
-2. Identifies the most common file extensions.
-3. Creates dedicated folders for the most frequent file types.
-4. Groups less common extensions into `Misc`.
-5. Groups files without extensions into `No Extension`.
-6. Resolves filename conflicts safely using incremental suffixes.
-
-Examples:
-
-* `file (1).ext`
-* `file (2).ext`
-
----
-
-## Running from Source
-
-### Requirements
-
-* Windows
-* Python 3.12 or newer recommended
-
-### Run
+On Windows, run `OrganEyes.exe` if you have a release executable, or run the source with Python 3.12+:
 
 ```powershell
 python .\OrganEyes.py
 ```
 
----
+No third-party Python packages are required. See the [English manual](Manual%20US%20-%20OrganEyes.md) or [Spanish manual](Manual%20-%20OrganEyes.md).
 
-## Building the Executable
+## Command line
 
-OrganEyes relies exclusively on Python's standard library.
+| Flag | Purpose |
+| --- | --- |
+| `--run-auto` | Run configured automatic folders and enabled temp cleanup. |
+| `--clean-temp-only` | Run configured temp cleanup only, even if automatic cleanup is disabled. |
+| `--dry-run` | Print a preview without moving or deleting items. |
+| `--config PATH` | Use a different configuration file. |
+| `--notify` | Show a notification for a command-line run. |
+| `--version` | Print the source version. |
 
-To rebuild the executable:
+For example: `python OrganEyes.py --run-auto --dry-run --config C:\path\config.json`.
 
-```powershell
-python -m pip install pyinstaller
-python -m PyInstaller --onefile --windowed --name OrganEyes .\OrganEyes.py
+## Configuration and profiles
+
+The default configuration is `%APPDATA%\OrganEyes\config.json`. Version 2 stores folder assignments, cleanup settings, startup settings, UI preferences and custom profiles. Example:
+
+```json
+{
+  "config_version": 2,
+  "folders": [{"path": "C:\\Users\\Example\\Downloads", "profile": "Work"}],
+  "temp_cleanup": {"enabled": false, "path": "C:\\Temp", "mode": "recycle_bin", "older_than_days": 7, "keep_names": ["desktop.ini"]},
+  "startup": {"enabled": false, "shift_cancel_seconds": 5, "notifications": true, "low_priority": true, "run_delay_seconds": 0},
+  "ui": {"language": "en", "theme": "claro"},
+  "profiles": {"Work": {"fallback": "Other", "rules": [{"name": "Reports", "destination": "Reports", "extensions": [".pdf"], "keywords": [], "prefixes": [], "folder_types": ["documents"]}]}}
+}
 ```
 
-The generated executable will be available in:
+An exported profile is a JSON object with `name`, `fallback` and `rules`, using the same rule shape. `extensions`, `keywords`, `prefixes`, `folder_types` and optional `aliases` are arrays of strings. Empty `folder_types` means every context. Rules are evaluated in order; a matching extension, keyword or prefix selects the first matching rule. Folder context is inferred from the folder name. Save changes before exporting.
 
-```text
-dist\
-```
+## Safety
 
----
+Organization scans only the selected folder's top level and skips hidden/system files, shortcuts, partial downloads and other protected items. Existing filenames are not overwritten. Undo uses the last recorded organization and skips conflicts; it is not a backup. Temp cleanup can permanently delete files in delete mode: inspect the preview, verify the path and keep backups. Protected paths are rejected. Recycle Bin availability depends on Windows.
 
-## Automatic Mode Behavior
+## FAQ
 
-Automatic mode does not select folders on its own.
+**Why did a file go to Other?** No earlier rule matched its extension, name or folder context. Test it in Rules and check rule order.
 
-Users must explicitly configure which locations should be organized automatically.
+**Why was a file skipped?** It may be hidden, protected, a shortcut, an incomplete download or inside a subfolder.
 
-If no folders are configured, the application exits safely without making changes and displays a notification.
+**Can I reverse cleanup?** Undo applies to the last organization, not temp cleanup. Recycle Bin items may be recoverable through Windows; permanent deletion is not undone by OrganEyes.
 
----
-
-## Security Notes
-
-* Does not scan subfolders
-* Does not overwrite existing files
-* Automatic execution can be skipped by holding `Shift` during Windows startup
-
----
-
-## Downloads
-
-The latest executable release is available in the Releases section.
-
----
-
-## Notes
-
-This repository contains only the distributable version of the application.
-
-Personal development scripts and internal tooling used during development are not included.
-
----
-
-## Credits
-
-Developed by NaniLabs.
+**How do I stop automatic runs?** Disable startup on the Automatic tab, or hold Shift during the startup cancellation window for one run.

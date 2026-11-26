@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['C:\\Users\\igfor\\Documents\\Codex\\2026-05-13\\hola-fijate-si-hay-un-archivo\\OrganEyes.py'],
+    ['OrganEyes.py'],
     pathex=[],
     binaries=[],
     datas=[],
